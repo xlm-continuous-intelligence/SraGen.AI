@@ -1,0 +1,23 @@
+{
+    "name": "Auditor Agent",
+    "description": "Audits",
+    "url": "http://localhost:10010/",
+    "version": "1.0.0",
+    "defaultInputModes": ["text/plain"],
+    "defaultOutputModes": ["text/plain"],
+    "capabilities": {
+      "streaming": true
+    },
+    "skills": [
+      {
+        "id": "ask_questionnaire",
+        "name": "Ask Questionnaire",
+        "description": "Asks a questionnaire to the user based on GxP Compliance standards.",
+        "tags": ["questionnaire", "ask", "question"],
+        "examples": [
+          "Ask a questionnaire to the user based on GxP Compliance standards."
+        ]
+      }
+    ]
+  }
+  

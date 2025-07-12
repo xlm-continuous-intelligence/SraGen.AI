@@ -1,0 +1,23 @@
+{
+    "name": "Validator Agent",
+    "description": "Validates",
+    "url": "http://localhost:10011/",
+    "version": "1.0.0",
+    "defaultInputModes": ["text/plain"],
+    "defaultOutputModes": ["text/plain"],
+    "capabilities": {
+      "streaming": true
+    },  
+    "skills": [
+      {
+        "id": "validate_response",
+        "name": "Validate Response",
+        "description": "Validates the response of the user based on GxP Compliance standards.",
+        "tags": ["validate", "response", "question"],
+        "examples": [
+          "Validate the response of the user based on GxP Compliance standards."
+        ]
+      }
+    ]
+  }
+  
