@@ -1,7 +1,6 @@
 .python-version
 pyproject.toml
 uv.lock
-Knowledgebase/Full_GxP_Audit_Responses 1.xlsx
 **/~*
 *.sqlite
 **/__pycache__
