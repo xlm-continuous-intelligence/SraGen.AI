@@ -1,7 +1,7 @@
 {
     "name": "Validator Agent",
     "description": "Validates",
-    "url": "http://localhost:10011/",
+    "url": "http://host.docker.internal:10011/",
     "version": "1.0.0",
     "defaultInputModes": ["text/plain"],
     "defaultOutputModes": ["text/plain"],

@@ -1,7 +1,7 @@
 {
     "name": "Auditor Agent",
     "description": "Audits",
-    "url": "http://localhost:10010/",
+    "url": "http://host.docker.internal:10010/",
     "version": "1.0.0",
     "defaultInputModes": ["text/plain"],
     "defaultOutputModes": ["text/plain"],
