@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, FC, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Info, ExternalLink, Download } from 'lucide-react';
+import { ORGANIZATION_KEY } from '@/constants/localStorage';
 
 import { websocketService, AgentResponse } from '@/services/websocketService';
 import { FileData, fileService } from '@/services/fileService';
@@ -143,7 +144,23 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
 
   useEffect(() => {
     const convertMessagesWithFiles = async () => {
-      if (content.length === 0) return;
+      // Get organization from localStorage
+      const organization = localStorage.getItem(ORGANIZATION_KEY);
+      
+      if (content.length === 0) {
+        // If no content and we have organization info, add the initial message
+        if (organization && id === 'new') {
+          const initialMessage: IChatMessage = {
+            id: `initial-${Date.now()}`,
+            content: `Tell me something about your organization: ${organization}`,
+            isUser: true,
+            timestamp: new Date().toString(),
+            agents_trace: [],
+          };
+          setMessages([initialMessage]);
+        }
+        return;
+      }
 
       const convertedMessages = await Promise.all(
         content.map(async (item, index) => {
@@ -193,11 +210,23 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
         }),
       );
 
-      setMessages(convertedMessages);
+      // Add organization intro message to existing chats if organization exists
+      if (organization && convertedMessages.length > 0) {
+        const orgMessage: IChatMessage = {
+          id: `org-intro-${Date.now()}`,
+          content: `Tell me something about your organization: ${organization}`,
+          isUser: true,
+          timestamp: new Date(convertedMessages[0].timestamp).toString(),
+          agents_trace: [],
+        };
+        setMessages([orgMessage, ...convertedMessages]);
+      } else {
+        setMessages(convertedMessages);
+      }
     };
 
     convertMessagesWithFiles();
-  }, [content, files, setMessages]);
+  }, [content, files, setMessages, id]);
 
   useEffect(() => {
     const handleWebSocketMessage = (response: AgentResponse) => {

@@ -21,6 +21,8 @@ interface AuthFormProps {
   footerText: string;
   footerLinkText: string;
   footerLinkTo: string;
+  organization: string;
+  setOrganization: (organization: string) => void
 }
 
 const AuthForm: FC<AuthFormProps> = ({
@@ -38,6 +40,8 @@ const AuthForm: FC<AuthFormProps> = ({
   footerText,
   footerLinkText,
   footerLinkTo,
+  organization,
+  setOrganization
 }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showRepeatPassword, setShowRepeatPassword] = useState(false);
@@ -67,6 +71,12 @@ const AuthForm: FC<AuthFormProps> = ({
     error = validationErrors.password ? 'Check your password' : error;
     setValidationErrors(prev => ({ ...prev, repeatPassword: error || '' }));
   };
+
+  const handleOrgChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if(!setOrganization) return;
+    const value = e.target.value;
+    setOrganization(value)
+  }
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -108,6 +118,14 @@ const AuthForm: FC<AuthFormProps> = ({
             onChange={handleNameChange}
             error={validationErrors.username}
           />
+         {title === 'Sign Up' && <Input
+            id='Organization'
+            name='organization'
+            label='Organization'
+            placeholder='Organization'
+            value={organization}
+            onChange={handleOrgChange}
+          />}
           <Input
             id="password"
             name="password"

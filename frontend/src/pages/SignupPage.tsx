@@ -9,6 +9,7 @@ const SignupPage = () => {
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
+  const [organization, setOrganization] = useState('');
   const { signup } = useAuth();
   const navigate = useNavigate();
 
@@ -28,6 +29,7 @@ const SignupPage = () => {
 
     try {
       await signup(name, password);
+      await localStorage.setItem('organization', organization)
       navigate('/login');
     } catch (err) {
       console.error(err);
@@ -47,6 +49,8 @@ const SignupPage = () => {
         repeatPassword={repeatPassword}
         setRepeatPassword={setRepeatPassword}
         onRepeatPasswordBlur={validatePasswords}
+        organization={organization}
+        setOrganization={setOrganization}
         onSubmit={handleSubmit}
         footerText="Already have an account?"
         footerLinkText="Sign in"

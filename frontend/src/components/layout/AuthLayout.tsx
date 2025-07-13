@@ -10,7 +10,8 @@ const AuthLayout: FC<AuthLayoutProps> = ({ children }) => {
     <div className="h-screen flex">
       <div className="w-[50%] flex justify-center items-center">
         <div className="w-[416px] flex flex-col space-y-8">
-          <Logo isAuth />
+          {/* <Logo isAuth /> */}
+          <img src='/images/auth-logo.jpg' alt='Logo' className='h-12 w-16' />
           {children}
         </div>
       </div>
