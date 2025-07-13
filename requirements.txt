@@ -8,3 +8,5 @@ langgraph
 nest-asyncio
 openai
 pymongo
+pandas
+openpyxl
