@@ -137,7 +137,7 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
       }
 
       const saveResult = await saveResponse.json();
-      toast.showSuccess(`Successfully saved ${saveResult.saved_count} messages to database`);
+      toast.showSuccess(`Successfully saved ${saveResult.saved_count ?? 0} messages to database`);
       
     } catch (error) {
       console.error('Error saving to database:', error);
