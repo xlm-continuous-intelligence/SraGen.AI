@@ -56,7 +56,7 @@ const Sidebar: FC<SidebarProps> = memo(({ collapsed, setCollapsed }) => {
         collapsed ? 'w-[56px]' : 'w-[200px]'
       }`}
     >
-      <div className="sticky top-0 bg-neutral-accent pt-[34px]">
+      <div className="sticky top-0 bg-white pt-[34px]">
         <SidebarToggleIcon
           onClick={() => setCollapsed(!collapsed)}
           className="ml-2 mb-8 cursor-pointer"
@@ -71,13 +71,13 @@ const Sidebar: FC<SidebarProps> = memo(({ collapsed, setCollapsed }) => {
                 onClick={() => navigate(path)}
                 className={`w-full px-2 py-1.5 max-h-9 flex items-center rounded-xl transition-colors duration-200 ${
                   isActive
-                    ? `bg-primary-white text-primary-accent`
+                    ? `bg-primary-white text-[#06c286]`
                     : `hover:bg-gray-100`
                 }`}
               >
                 <Icon
                   className={`${
-                    isActive ? 'text-primary-accent' : 'text-text-main'
+                    isActive ? 'text-[#06c286]' : 'text-text-main'
                   } ${collapsed ? 'mr-0' : 'mr-2'}`}
                 />
 

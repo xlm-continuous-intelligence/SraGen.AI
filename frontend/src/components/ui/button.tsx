@@ -11,11 +11,11 @@ const buttonVariants = cva(
       variant: {
         default: 'bg-primary-accent text-primary-white hover:opacity-90',
         destructive: 'bg-error-main text-primary-white hover:opacity-90',
-        outline: 'bg-transparent text-primary-accent hover:opacity-90',
+        outline: 'bg-transparent text-[#06c286] hover:opacity-90',
         remove: 'bg-transparent text-error-main hover:opacity-90',
         secondary:
-          'bg-primary-white text-primary-accent border border-neutral-border hover:opacity-90',
-        link: 'text-primary-accent hover:opacity-90 disabled:bg-transparent',
+          'bg-primary-white text-[#06c286] border border-neutral-border hover:opacity-90',
+        link: 'text-[#06c286] hover:opacity-90 disabled:bg-transparent',
       },
       size: {
         default: 'w-full h-10 px-6 py-2',

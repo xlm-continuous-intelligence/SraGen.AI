@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, FC, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Info, ExternalLink } from 'lucide-react';
+import { Info, ExternalLink, Download } from 'lucide-react';
 
 import { websocketService, AgentResponse } from '@/services/websocketService';
 import { FileData, fileService } from '@/services/fileService';
@@ -10,6 +10,7 @@ import {
 } from '@/contexts/ChatHistoryContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import { AttachedFile, ChatHistory } from '@/types/chat';
+import { exportChatToPDF, canExportPDF } from '@/utils/pdfExport';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
 import { DotsSpinner } from '../DotsSpinner/DotsSpinner';
@@ -27,7 +28,7 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
   const [isWaitingForResponse, setIsWaitingForResponse] = useState(false);
   const [sessionId, setSessionId] = useState<string>('');
   const [requestId, setRequestId] = useState<string>('');
-  const { messages, addMessage, setMessages } = useChatHistory();
+  const { messages, addMessage, setMessages, chats } = useChatHistory();
   const { activeModel, isModelAvailable, isModelSelected } = useSettings();
   const [uploadedFiles, setUploadedFiles] = useState<
     Record<string, { name: string; type: string; size: number }>
@@ -47,6 +48,30 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
       }),
     [messages],
   );
+
+  const currentChatTitle = useMemo(() => {
+    if (id === 'new') return 'New Chat';
+    const currentChat = chats.find(chat => chat.session_id === id);
+    return currentChat?.title || 'Chat History';
+  }, [id, chats]);
+
+  const handleExportPDF = () => {
+    if (messages.length === 0) {
+      console.warn('No messages to export');
+      return;
+    }
+
+    if (!canExportPDF()) {
+      console.error('PDF export not supported in this browser');
+      return;
+    }
+
+    try {
+      exportChatToPDF(sortedMessages, currentChatTitle);
+    } catch (error) {
+      console.error('Error exporting PDF:', error);
+    }
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -209,8 +234,25 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
 
   return (
     <div className="flex flex-col h-full relative">
+      {/* Header with PDF Export Button */}
+      {messages.length > 0 && (
+        <div className="flex justify-between items-center p-4 border-b bg-white">
+          <h2 className="text-lg font-semibold text-gray-800">{currentChatTitle}</h2>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportPDF}
+            disabled={isWaitingForResponse || !canExportPDF()}
+            className="flex items-center gap-2"
+          >
+            <Download size={16} />
+            Export PDF
+          </Button>
+        </div>
+      )}
+      
       {/* Chat messages area */}
-      <div className="flex-1 space-y-12">
+      <div className="flex-1 space-y-12 p-4">
         {messages.length !== 0 &&
           sortedMessages.map(message => (
             <ChatMessage
@@ -255,7 +297,7 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
           </div>
         </div>
       )}
-      <div className="sticky bottom-0 pb-16 bg-neutral-light">
+      <div className="sticky bottom-0 pb-16 bg-neutral-light p-4">
         {messages.length === 0 && (
           <div
             className={`text-lg font-bold text-center py-6 ${

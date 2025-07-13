@@ -44,7 +44,7 @@ const GenerateTokenModal: FC<GenerateTokenModalProps> = ({
           />
           <Copy
             size={24}
-            className="absolute top-9 left-4 cursor-pointer text-primary-accent"
+            className="absolute top-9 left-4 cursor-pointer text-[#06c286]"
             onClick={copyToken}
           />
         </div>

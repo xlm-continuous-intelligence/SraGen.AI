@@ -27,7 +27,7 @@ export const MainLayout: FC<MainLayoutProps> = ({
   }, [collapsed]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-neutral-accent">
+    <div className="min-h-screen flex flex-col bg-white">
       <Header currentPage={currentPage} actionItems={actionItems} />
       <div className="flex flex-1">
         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
