@@ -26,9 +26,7 @@ class CustomPDF(FPDF):
         # Document info in top right
         self.set_font('Arial', 'B', 10)
         self.set_text_color(0, 0, 0)
-        self.set_xy(160, 10)
-        self.cell(0, 6, f'Doc#: {self.session_id}', 0, 1, 'L')
-        self.set_xy(160, 15)
+        self.set_xy(160, 13)
         self.cell(0, 6, 'Rev #: 00', 0, 1, 'L')
         
         # Main title with organization name

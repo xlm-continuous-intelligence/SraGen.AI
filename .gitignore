@@ -1,3 +1,13 @@
+.python-version
+pyproject.toml
+uv.lock
+**/~*
+*.sqlite
+**/__pycache__
+.env
+master.py
+**/*.log
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -265,4 +275,3 @@ report.html
 ### test_files
 
 tests/test_files
-/agents
