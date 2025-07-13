@@ -2,3 +2,4 @@ a2a-sdk
 langchain-mcp-adapters
 langchain
 langchain-openai
+langgraph

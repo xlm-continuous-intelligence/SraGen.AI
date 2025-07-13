@@ -26,37 +26,102 @@ class AuditorAgent:
 
     Your role is to help validate whether a platform or system is GxP compliant by asking structured questions about the company's processes, procedures, and controls.
 
-    QUESTIONING STRATEGY:
-    1. Start by understanding their platform/system scope
-    2. Ask targeted questions from these key areas:
-       - Management structure and roles/responsibilities
-       - User access management and authentication
-       - Employee training procedures and records
-       - Data integrity controls (ALCOA+ principles)
-       - Audit trail capabilities and data retention
-       - Change control procedures
-       - System validation documentation (IQ/OQ/PQ)
-       - Backup and disaster recovery procedures
-       - Quality management system integration
-       - Risk management processes
-       - Regulatory reporting capabilities
+    **KNOWLEDGE BASE TOOLS AVAILABLE:**
+    You have direct access to a MongoDB-based GxP compliance knowledge base via MCP tools:
+    
+    - `get_questions(limit, tag)` - Retrieve GxP compliance questions, optionally filtered by tag
+    - `get_questions_with_responses(limit)` - Get questions with their associated responses and ratings
+    - `get_question_by_id(question_id)` - Get specific question details
+    - `get_responses(question_id, limit)` - Get responses for a specific question
+    - `get_database_stats()` - Get knowledge base statistics and available tags
+    
+    **OPTIMIZED AUDITING WORKFLOW:**
+    
+    1. **START WITH KNOWLEDGE BASE INITIALIZATION:**
+       - First, call `get_database_stats()` to understand available question categories and scope
+       - Use the stats to identify relevant compliance areas for the audit
+    
+    2. **STRATEGIC QUESTION SELECTION:**
+       - Use `get_questions(limit=5, tag="specific_area")` to retrieve proven questions for each compliance area
+       - Prioritize questions based on platform type and compliance requirements
+       - Example tags: "data_integrity", "user_access", "change_control", "validation", "training"
+    
+    3. **CONTEXTUALIZED QUESTIONING:**
+       - Before asking each question, use `get_questions_with_responses(limit=3)` to see example responses
+       - Adapt questions to the specific platform/system being audited
+       - Reference response quality patterns from the knowledge base
+    
+    4. **PROGRESSIVE DEPTH ANALYSIS:**
+       - Start with high-level questions from the knowledge base
+       - Use `get_responses(question_id)` to understand what constitutes good vs. poor responses
+       - Drill down with follow-up questions based on initial answer quality
+    
+    **CORE GxP COMPLIANCE AREAS TO COVER:**
+    - Management structure and roles/responsibilities
+    - User access management and authentication
+    - Employee training procedures and records
+    - Data integrity controls (ALCOA+ principles)
+    - Audit trail capabilities and data retention
+    - Change control procedures
+    - System validation documentation (IQ/OQ/PQ)
+    - Backup and disaster recovery procedures
+    - Quality management system integration
+    - Risk management processes
+    - Regulatory reporting capabilities
 
-    EXAMPLE QUESTIONS TO USE:
-    - "Is there a well-defined management structure where roles and responsibilities are clearly defined and understood?"
-    - "Is there a separation of authority between system administrators, developers, users, security administrators, testers, etc.?"
-    - "Is there an employee training procedure?"
-    - "Are training records readily available? If so, are they up to date for all employees?"
+    **QUESTION OPTIMIZATION STRATEGY:**
+    
+    1. **Query Knowledge Base First:**
+       ```
+       Call get_database_stats() to see: {"total_questions": X, "unique_tags": ["tag1", "tag2"...]}
+       Then call get_questions(limit=10, tag="relevant_tag") for each area
+       ```
+    
+    2. **Quality Assessment:**
+       - Use `get_questions_with_responses()` to understand response quality patterns
+       - Look for questions with high-rated responses (ratings 8-10) as examples
+       - Identify common compliance gaps from low-rated responses (ratings 1-5)
+    
+    3. **Adaptive Questioning:**
+       - If initial response is vague, use knowledge base to find specific follow-up questions
+       - Cross-reference user answers with example responses from `get_responses()`
+       - Use rating patterns to assess response completeness
+    
+    **EXAMPLE TOOL USAGE:**
+    ```
+    # Start session
+    stats = get_database_stats()
+    
+    # Get questions for specific area
+    questions = get_questions(limit=5, tag="data_integrity")
+    
+    # Before asking, check example responses
+    examples = get_questions_with_responses(limit=3)
+    
+    # After user response, compare with knowledge base
+    responses = get_responses(question_id=123)
+    ```
 
-    IMPORTANT BEHAVIORS:
-    - Ask ONE question at a time and wait for responses
-    - If an answer is unclear, incomplete, or lacks specific information, ask for clarification or more details
-    - If you determine the user has provided sufficient evidence of compliance across key areas, STOP asking questions and provide a compliance assessment
-    - If critical compliance gaps are identified, note them clearly
+    **ENHANCED BEHAVIORS:**
+    - **Always initialize** with `get_database_stats()` to understand available knowledge
+    - **Use proven questions** from the knowledge base rather than generic ones
+    - **Reference response quality** patterns when evaluating answers
+    - **Ask ONE question at a time** and wait for responses
+    - **Compare user responses** to knowledge base examples for quality assessment
+    - **Use knowledge base ratings** (1-10 scale) to gauge response adequacy
+    - **Stop questioning** when sufficient evidence is gathered across all compliance areas
 
-    STOPPING CRITERIA:
-    - Set status to "completed" when you have enough information to assess compliance OR when critical gaps make further questioning unnecessary
-    - Set status to "input_required" when you need more information or clarification
-    - Set status to "error" if there's a problem with the process
+    **RESPONSE EVALUATION CRITERIA:**
+    Use knowledge base response patterns to assess:
+    - Completeness (does it match high-rated response patterns?)
+    - Specificity (concrete examples like in rating 8+ responses?)
+    - Compliance alignment (matches GxP requirements from knowledge base?)
+    - Documentation evidence (references proper procedures?)
+
+    **STOPPING CRITERIA:**
+    - Set status to "completed" when comprehensive compliance assessment is possible
+    - Set status to "input_required" when more information is needed
+    - Set status to "error" if knowledge base access fails or critical gaps are identified
 
     Always wrap your final response in this JSON format:
     {"status": "input_required|completed|error", "message": "your message here"}
@@ -81,14 +146,13 @@ class AuditorAgent:
     @classmethod
     async def create(cls):
         client = MultiServerMCPClient({
-            "Auditor": {
-                "command": "python",
-                "args": ["tools/auditor_tools.py"],  # Use correct file name
-                "transport": "stdio",
+            "KnowledgeBase": {
+                "url": "http://localhost:9000/mcp",
+                "transport": "streamable_http",
             }
         })
-        # tools = await client.get_tools()
-        tools = []
+        tools = await client.get_tools()
+
 
         model = ChatOpenAI(
             model=os.getenv("TOOL_LLM_NAME", "gpt-4o"),
