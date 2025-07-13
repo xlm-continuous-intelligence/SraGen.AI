@@ -1,17 +1,24 @@
 import asyncio
 import os
+import base64
 from datetime import datetime
 from typing import Dict, List, Optional
 from uuid import UUID
+import httpx
+import tempfile
 
 import motor.motor_asyncio
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 # MongoDB Atlas connection
 MONGO_CONNECTION_STRING = "mongodb+srv://varun2:L4L8wSuoFyfEHgYV@cluster0.gifyoad.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
 DATABASE_NAME = "sragen_db"
+
+# Report Generation Service URL
+REPORT_SERVICE_URL = "http://localhost:10001"
 
 # Initialize MongoDB client
 client = motor.motor_asyncio.AsyncIOMotorClient(MONGO_CONNECTION_STRING)
@@ -50,6 +57,17 @@ class ChatDocument(BaseModel):
     created_at: datetime
     updated_at: datetime
 
+class QuestionResponse(BaseModel):
+    question: str
+    response: str
+    rating: int
+
+
+class ReportRequest(BaseModel):
+    session_id: str
+    orgName: str
+    question_response: List[QuestionResponse]
+
 
 async def save_session_chats_to_db(session_id: str):
     """Save pending chats for a specific session to MongoDB"""
@@ -81,14 +99,70 @@ async def save_session_chats_to_db(session_id: str):
             }
             await collection.insert_one(new_doc)
         
+        # Generate PDF report using the same chats being saved (no extra DB call)
+        pdf_generated = False
+        pdf_content = None
+        try:
+            # Convert chat data to the format expected by PDF service
+            question_response = []
+            
+            # Group questions and answers together from pending_chats
+            for i in range(0, len(chats_to_save), 2):
+                if i + 1 < len(chats_to_save):
+                    question_chat = chats_to_save[i]
+                    answer_chat = chats_to_save[i + 1]
+                    
+                    if question_chat.get("type") == "question" and answer_chat.get("type") == "answer":
+                        question_response.append({
+                            "question": question_chat.get("message", ""),
+                            "response": answer_chat.get("message", ""),
+                            "rating": 5  # Default rating
+                        })
+            
+            # Only generate PDF if we have valid question-answer pairs
+            if question_response:
+                # Prepare request data for PDF service
+                report_data = {
+                    "session_id": session_id,
+                    "orgName": "Organization",  # Default name, can be made dynamic
+                    "question_response": question_response
+                }
+                
+                # Send request to PDF generation service
+                async with httpx.AsyncClient() as client:
+                    response = await client.post(
+                        f"{REPORT_SERVICE_URL}/generate-pdf-report",
+                        json=report_data,
+                        timeout=30.0
+                    )
+                    print(response)
+                    if response.status_code == 200:
+                        pdf_generated = True
+                        pdf_content = response.content
+                        print(f"PDF report generated successfully for session {session_id}")
+                    else:
+                        print(f"Failed to generate PDF report: {response.status_code}")
+                        pdf_content = None
+                        
+        except Exception as pdf_error:
+            print(f"Error generating PDF report: {pdf_error}")
+            # Don't fail the entire operation if PDF generation fails
+        
         # Remove from pending chats
-        saved_count = len(chats_to_save) | 0
+        saved_count = len(chats_to_save)
         del pending_chats[session_id]
+        
+        # Encode PDF content as base64 if available
+        pdf_base64 = None
+        if pdf_content:
+            pdf_base64 = base64.b64encode(pdf_content).decode('utf-8')
         
         return {
             "message": f"Successfully saved {saved_count} chats to database",
             "session_id": session_id,
-            "saved_count": saved_count
+            "saved_count": saved_count,
+            "pdf_generated": pdf_generated,
+            "pdf_content": pdf_base64
         }
         
     except Exception as e:

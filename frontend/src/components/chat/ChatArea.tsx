@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, FC, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Info, ExternalLink, Download, Save } from 'lucide-react';
+import { Info, ExternalLink, Download, Save, FileDown } from 'lucide-react';
 import { ORGANIZATION_KEY } from '@/constants/localStorage';
 
 import { websocketService, AgentResponse } from '@/services/websocketService';
@@ -32,6 +32,8 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
   const [sessionId, setSessionId] = useState<string>('');
   const [requestId, setRequestId] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
+  const [isDownloadingReport, setIsDownloadingReport] = useState(false);
+  const [pdfContent, setPdfContent] = useState<string | null>(null);
   const { messages, addMessage, setMessages, chats } = useChatHistory();
   const { activeModel, isModelAvailable, isModelSelected } = useSettings();
   const [uploadedFiles, setUploadedFiles] = useState<
@@ -113,7 +115,7 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
         };
 
         // Add chat message to MongoDB server
-        await fetch('http://localhost:8000/chat', {
+        await fetch('http://localhost:10000/chat', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -137,13 +139,67 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
       }
 
       const saveResult = await saveResponse.json();
-      toast.showSuccess(`Successfully saved ${saveResult.saved_count ?? 0} messages to database`);
+      console.log("save result")
+      console.log(saveResult);
+      // Store PDF content if generated
+      if (saveResult.pdf_generated && saveResult.pdf_content) {
+        setPdfContent(saveResult.pdf_content);
+      }
+      
+      const pdfStatus = saveResult.pdf_generated ? " and PDF report generated" : "";
+      toast.showSuccess(`Successfully saved ${saveResult.saved_count ?? 0} messages to database${pdfStatus}`);
       
     } catch (error) {
       console.error('Error saving to database:', error);
       toast.showError('Failed to save chat to database');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleDownloadReport = () => {
+    if (!pdfContent) {
+      toast.showError('No PDF report available. Please save first to generate report.');
+      return;
+    }
+
+    setIsDownloadingReport(true);
+
+    try {
+      // Get organization name from localStorage
+      const organization = localStorage.getItem(ORGANIZATION_KEY) || 'Organization';
+      
+      // Convert base64 to blob
+      const byteCharacters = atob(pdfContent);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: 'application/pdf' });
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = `AuditReport_for_${organization.replace(' ', '_')}.pdf`;
+      
+      // Add to DOM, click, and remove
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      
+      // Clean up
+      window.URL.revokeObjectURL(url);
+      
+      toast.showSuccess('Report downloaded successfully');
+      
+    } catch (error) {
+      console.error('Error downloading report:', error);
+      toast.showError('Failed to download report');
+    } finally {
+      setIsDownloadingReport(false);
     }
   };
 
@@ -349,7 +405,7 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
 
   return (
     <div className="flex flex-col h-full relative">
-      {/* Header with PDF Export and Save Buttons */}
+      {/* Header with Save, Download Report, and Export PDF Buttons */}
       {messages.length > 0 && (
         <div className="flex justify-between items-center p-4 border-b bg-white">
           <h2 className="text-lg font-semibold text-gray-800">{currentChatTitle}</h2>
@@ -362,7 +418,17 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
               className="flex items-center gap-2"
             >
               <Save size={16} />
-              {isSaving ? 'Saving...' : 'Save to DB'}
+              {isSaving ? 'Saving & Generating...' : 'Save & Generate Report'}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDownloadReport}
+              disabled={isWaitingForResponse || isDownloadingReport || !pdfContent}
+              className="flex items-center gap-2"
+            >
+              <FileDown size={16} />
+              {isDownloadingReport ? 'Downloading...' : 'Download Report'}
             </Button>
             <Button
               variant="outline"
