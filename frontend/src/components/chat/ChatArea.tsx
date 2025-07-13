@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, FC, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Info, ExternalLink, Download } from 'lucide-react';
+import { Info, ExternalLink, Download, Save } from 'lucide-react';
 import { ORGANIZATION_KEY } from '@/constants/localStorage';
 
 import { websocketService, AgentResponse } from '@/services/websocketService';
@@ -12,6 +12,8 @@ import {
 import { useSettings } from '@/contexts/SettingsContext';
 import { AttachedFile, ChatHistory } from '@/types/chat';
 import { exportChatToPDF, canExportPDF } from '@/utils/pdfExport';
+import { apiService } from '@/services/apiService';
+import { useToast } from '@/hooks/useToast';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
 import { DotsSpinner } from '../DotsSpinner/DotsSpinner';
@@ -29,12 +31,14 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
   const [isWaitingForResponse, setIsWaitingForResponse] = useState(false);
   const [sessionId, setSessionId] = useState<string>('');
   const [requestId, setRequestId] = useState<string>('');
+  const [isSaving, setIsSaving] = useState(false);
   const { messages, addMessage, setMessages, chats } = useChatHistory();
   const { activeModel, isModelAvailable, isModelSelected } = useSettings();
   const [uploadedFiles, setUploadedFiles] = useState<
     Record<string, { name: string; type: string; size: number }>
   >({});
   const navigate = useNavigate();
+  const toast = useToast();
 
   const isChatAvailable = useMemo(() => {
     return isModelSelected && isModelAvailable;
@@ -74,6 +78,72 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
       exportChatToPDF(sortedMessages, currentChatTitle);
     } catch (error) {
       console.error('Error exporting PDF:', error);
+    }
+  };
+
+  const handleSaveToDB = async () => {
+    if (!sessionId) {
+      toast.showError('No session ID available to save');
+      return;
+    }
+
+    if (messages.length === 0) {
+      toast.showError('No messages to save');
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      // Convert messages to the format expected by the MongoDB API
+      const chatMessages = messages.map(msg => ({
+        type: msg.isUser ? 'question' : 'answer',
+        message: msg.content,
+        timestamp: new Date(msg.timestamp).toISOString()
+      }));
+
+      // Send each message to the chat API
+      for (const chatMessage of chatMessages) {
+        const chatRequest = {
+          session_id: sessionId,
+          chat: {
+            type: chatMessage.type,
+            message: chatMessage.message
+          }
+        };
+
+        // Add chat message to MongoDB server
+        await fetch('http://localhost:8000/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(chatRequest),
+        });
+      }
+
+      // Now save the session to database
+      const saveResponse = await fetch(`http://localhost:10000/chat/${sessionId}/save`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        mode: 'cors',
+      });
+      console.log(saveResponse);
+
+      if (!saveResponse.ok) {
+        throw new Error('Failed to save chat session');
+      }
+
+      const saveResult = await saveResponse.json();
+      toast.showSuccess(`Successfully saved ${saveResult.saved_count} messages to database`);
+      
+    } catch (error) {
+      console.error('Error saving to database:', error);
+      toast.showError('Failed to save chat to database');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -264,22 +334,47 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
     };
   }, [messages.length, addMessage]);
 
+  // Auto-save to MongoDB every 30 seconds if there are messages and a session ID
+  useEffect(() => {
+    if (!sessionId || messages.length === 0) return;
+
+    const autoSaveInterval = setInterval(() => {
+      if (!isSaving && sessionId && messages.length > 0) {
+        handleSaveToDB();
+      }
+    }, 30000); // 30 seconds
+
+    return () => clearInterval(autoSaveInterval);
+  }, [sessionId, messages.length, isSaving]);
+
   return (
     <div className="flex flex-col h-full relative">
-      {/* Header with PDF Export Button */}
+      {/* Header with PDF Export and Save Buttons */}
       {messages.length > 0 && (
         <div className="flex justify-between items-center p-4 border-b bg-white">
           <h2 className="text-lg font-semibold text-gray-800">{currentChatTitle}</h2>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportPDF}
-            disabled={isWaitingForResponse || !canExportPDF()}
-            className="flex items-center gap-2"
-          >
-            <Download size={16} />
-            Export PDF
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleSaveToDB}
+              disabled={isWaitingForResponse || isSaving || !sessionId}
+              className="flex items-center gap-2"
+            >
+              <Save size={16} />
+              {isSaving ? 'Saving...' : 'Save to DB'}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportPDF}
+              disabled={isWaitingForResponse || !canExportPDF()}
+              className="flex items-center gap-2"
+            >
+              <Download size={16} />
+              Export PDF
+            </Button>
+          </div>
         </div>
       )}
       
