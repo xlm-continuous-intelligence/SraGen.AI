@@ -451,7 +451,7 @@ def main():
     generator = PDFReportGenerator()
     
     # Define file paths
-    json_file = "sample_data.json"
+    json_file = "ReportGeneration/sample_data.json"
     output_file = "organizational_report.pdf"
     
     # Generate PDF

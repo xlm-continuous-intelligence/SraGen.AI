@@ -398,7 +398,7 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
       if (!isSaving && sessionId && messages.length > 0) {
         handleSaveToDB();
       }
-    }, 30000); // 30 seconds
+    }, 6000000); // 30 seconds
 
     return () => clearInterval(autoSaveInterval);
   }, [sessionId, messages.length, isSaving]);

@@ -1,14 +1,27 @@
 [project]
-name = "backend"
-version = "1.0.0"
-description = "Python Backend for GenAI Agentos infrastructure"
+name = "sragen-ai"
+version = "0.1.0"
+description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
+    "a2a>=0.44",
+    "a2a-sdk[mysql]>=0.2.11",
+    "fastapi>=0.116.1",
+    "fastmcp>=2.10.5",
+    "langchain>=0.3.26",
+    "langchain-mcp-adapters>=0.1.9",
+    "langchain-openai>=0.3.27",
+    "langgraph>=0.5.2",
+    "motor>=3.7.1",
+    "nest-asyncio>=1.6.0",
+    "openai>=1.95.1",
+    "openpyxl>=3.1.5",
+    "pandas>=2.3.1",
+    "pymongo>=4.13.2",
     "genai-protocol",
     "alembic>=1.15.1",
     "asyncpg>=0.30.0",
-    "fastapi>=0.115.12",
     "passlib>=1.7.4",
     "pydantic-settings>=2.8.1",
     "pyjwt>=2.10.1",
@@ -27,10 +40,5 @@ dependencies = [
     "motor>=3.6.0",
     "aiohttp>=3.8.0",
     "httpx>=0.25.0",
-]
-
-[dependency-groups]
-dev = [
-    "pre-commit>=4.2.0",
-    "ruff>=0.11.2",
+    "fpdf>=1.7.2",
 ]
