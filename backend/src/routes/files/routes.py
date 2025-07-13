@@ -16,6 +16,7 @@ from fastapi import (
 )
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
+from pypdf import PdfReader
 from src.auth.dependencies import CurrentUserByAgentOrUserTokenDependency
 from src.core.settings import get_settings
 from src.db.session import AsyncDBSession
@@ -30,7 +31,80 @@ logger = logging.getLogger(__name__)
 settings = get_settings()
 
 
+def extract_pdf_content(file_path: Path) -> Optional[str]:
+    """Extract text content from PDF file."""
+    try:
+        reader = PdfReader(file_path)
+        text = ""
+        for page in reader.pages:
+            text += page.extract_text() + "\n"
+        return text.strip() if text.strip() else None
+    except Exception as e:
+        logger.warning(f"Failed to extract PDF content from {file_path}: {e}")
+        return None
+
+
 files_router = APIRouter(tags=["Files"])
+
+
+@files_router.get("/files/extracted-content")
+async def get_files_with_extracted_content(
+    db: AsyncDBSession,
+    user: CurrentUserByAgentOrUserTokenDependency,
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+):
+    """Get all files with extracted content for the current user."""
+    return await files_repo.get_files_with_extracted_content(
+        db=db, user_model=user, limit=limit, offset=offset
+    )
+
+
+@files_router.delete("/files/{file_id}")
+async def delete_file(
+    file_id: str,
+    db: AsyncDBSession,
+    user: CurrentUserByAgentOrUserTokenDependency,
+):
+    """Delete a file and its extracted content."""
+    try:
+        # Get file metadata first to verify ownership and get file path
+        file_obj = await files_repo.get_file_by_id(
+            db=db, file_id=file_id, user_model=user
+        )
+        if not file_obj:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"File with id {file_id} not found",
+            )
+        
+        # Delete physical file
+        file_path = Path(FILES_DIR) / file_obj.internal_name
+        if file_path.exists():
+            file_path.unlink()
+            logger.info(f"Deleted physical file: {file_path}")
+        
+        # Delete database record using delete_by_user for proper user validation
+        deleted_obj = await files_repo.delete_by_user(
+            db=db, id_=uuid.UUID(file_id), user=user
+        )
+        
+        if not deleted_obj:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"File with id {file_id} not found or not owned by user",
+            )
+        
+        return {"message": "File deleted successfully", "file_id": file_id}
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to delete file {file_id}: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to delete file",
+        )
 
 
 @files_router.get("/files/{file_id}", response_class=FileResponse)
@@ -86,6 +160,11 @@ async def upload_file(
         session_id = str(session_id) if session_id else None
         request_id = str(request_id) if request_id else None
 
+        # Extract PDF content if the file is a PDF
+        extracted_content = None
+        if file.content_type == "application/pdf":
+            extracted_content = extract_pdf_content(file_path)
+
         if request_id and session_id:
             file_in = FileCreate(
                 id=file_id,
@@ -96,6 +175,7 @@ async def upload_file(
                 internal_name=internal_file_name,
                 internal_id=file_id,
                 from_agent=True,
+                extracted_content=extracted_content,
             )
         else:
             file_in = FileCreate(
@@ -107,6 +187,7 @@ async def upload_file(
                 internal_name=internal_file_name,
                 internal_id=file_id,
                 from_agent=False,
+                extracted_content=extracted_content,
             )
 
         new_file = await files_repo.create_by_user(

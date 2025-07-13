@@ -1,0 +1,9 @@
+[project]
+name = "document-analyzer-agent"
+version = "0.1.0"
+description = "Agent that analyzes document content directly from message body"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "genai-protocol>=1.0.9",
+]

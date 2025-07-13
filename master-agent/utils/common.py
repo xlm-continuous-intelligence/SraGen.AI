@@ -9,8 +9,35 @@ from langchain_ollama import ChatOllama
 
 
 def attach_files_to_message(message: str, files: list[dict[str, Any]]):
-    str_formatted_files = json.dumps(files)
-    formatted_message = f"{message}\n\nFILES:\n{str_formatted_files}"
+    if not files:
+        return message
+    
+    # Format files with content for easy agent access
+    files_content_section = "\n\n=== UPLOADED FILES ===\n"
+    
+    for i, file in enumerate(files, 1):
+        file_name = file.get('original_name', 'Unknown')
+        file_type = file.get('mimetype', 'Unknown')
+        file_id = file.get('id', 'Unknown')
+        extracted_content = file.get('extracted_content')
+        
+        files_content_section += f"\n--- FILE {i}: {file_name} ---\n"
+        files_content_section += f"File ID: {file_id}\n"
+        files_content_section += f"Type: {file_type}\n"
+        
+        if extracted_content:
+            files_content_section += f"Content:\n{extracted_content}\n"
+        else:
+            files_content_section += "Content: No text content extracted from this file\n"
+        
+        files_content_section += f"--- END FILE {i} ---\n"
+    
+    files_content_section += "\n=== END UPLOADED FILES ===\n"
+    
+    # Also include metadata for backward compatibility
+    files_metadata_section = f"\n\nFILES METADATA:\n{json.dumps(files, indent=2)}"
+    
+    formatted_message = f"{message}{files_content_section}{files_metadata_section}"
     return formatted_message
 
 

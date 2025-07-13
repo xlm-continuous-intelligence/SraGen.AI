@@ -237,6 +237,7 @@ class File(Base):
         UUID(as_uuid=True), index=True, nullable=False
     )
     from_agent: Mapped[bool]
+    extracted_content: Mapped[str] = mapped_column(nullable=True)
 
 
 class ModelProvider(Base):

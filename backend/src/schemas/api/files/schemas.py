@@ -14,6 +14,7 @@ class FileGet(FileBase):
     internal_id: str
     internal_name: str
     from_agent: bool
+    extracted_content: Optional[str] = None
 
 
 class FileCreate(FileGet):

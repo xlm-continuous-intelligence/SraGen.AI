@@ -78,6 +78,7 @@ class FilesRepository(CRUDBase[File, FileCreate, FileUpdate]):
             internal_name=file_obj.internal_name,
             from_agent=file_obj.from_agent,
             creator_id=file_obj.creator_id,
+            extracted_content=file_obj.extracted_content,
         )
 
     async def get_file_content_by_id(
@@ -189,6 +190,28 @@ class FilesRepository(CRUDBase[File, FileCreate, FileUpdate]):
             ShortFileDTO(file_id=f.id, session_id=f.session_id, request_id=f.request_id)
             for f in files
         ]
+
+    async def get_files_with_extracted_content(
+        self, db: AsyncSession, user_model: User, limit: int = 100, offset: int = 0
+    ) -> list[Optional[FileDTO]]:
+        """
+        Get all files with their extracted content for a user.
+        Only returns files that have extracted content.
+        """
+        q = await db.execute(
+            select(self.model).where(
+                and_(
+                    self.model.creator_id == user_model.id,
+                    self.model.extracted_content.isnot(None),
+                    self.model.extracted_content != "",
+                )
+            )
+            .order_by(self.model.original_name)
+            .limit(limit)
+            .offset(offset)
+        )
+        files = q.scalars().all()
+        return [FileDTO(**file.__dict__) for file in files]
 
 
 files_repo = FilesRepository(File)

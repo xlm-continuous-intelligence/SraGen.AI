@@ -21,6 +21,19 @@ export interface FileData {
   request_id: string;
 }
 
+export interface FileWithExtractedContent {
+  id: string;
+  session_id: string | null;
+  request_id: string | null;
+  original_name: string;
+  mimetype: string;
+  internal_id: string;
+  internal_name: string;
+  from_agent: boolean;
+  creator_id: string;
+  extracted_content: string | null;
+}
+
 export const fileService = {
   async uploadFile(file: File, requestId?: string, sessionId?: string) {
     const formData = new FormData();
@@ -85,6 +98,21 @@ export const fileService = {
 
   async getFileById(id: string) {
     const response = await apiService.get<any>(`/files/${id}`);
+    return response.data;
+  },
+
+  async getFilesWithExtractedContent(limit: number = 100, offset: number = 0) {
+    const response = await apiService.get<FileWithExtractedContent[]>('/files/extracted-content', {
+      params: {
+        limit: limit.toString(),
+        offset: offset.toString(),
+      },
+    });
+    return response.data;
+  },
+
+  async deleteFile(fileId: string) {
+    const response = await apiService.delete<{ message: string; file_id: string }>(`/files/${fileId}`);
     return response.data;
   },
 };
