@@ -48,7 +48,17 @@ class GenericAgentExecutor(AgentExecutor):
             async for item in self.agent.stream(query, task.contextId):
                 is_task_complete = item['is_task_complete']
                 require_user_input = item['require_user_input']
-                content = item['content']
+                if 'score' in item:
+                    content = f'''
+                    Score: {item.get('score', 'no score found')}
+                    Needs Followup: {item.get('needs_followup', 'no reasoning found')}
+                    Request Evidence: {item.get('request_evidence', 'no feedback found')}
+                    Followup Count: {item.get('followup_count', '')}
+                    Next Action: {item.get('next_action', '')}
+                    Content:{item['content']}
+                    '''
+                else:
+                    content = item['content']
 
                 if not is_task_complete and not require_user_input:
                     await updater.update_status(

@@ -1,5 +1,10 @@
-a2a-sdk
-langchain-mcp-adapters
+a2a-sdk[mysql]
+fastapi
+fastmcp
 langchain
+langchain-mcp-adapters
 langchain-openai
 langgraph
+nest-asyncio
+openai
+pymongo

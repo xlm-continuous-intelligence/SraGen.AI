@@ -1,23 +1,34 @@
 {
-    "name": "Auditor Agent",
-    "description": "Audits",
-    "url": "http://host.docker.internal:10010/",
-    "version": "1.0.0",
-    "defaultInputModes": ["text/plain"],
-    "defaultOutputModes": ["text/plain"],
-    "capabilities": {
-      "streaming": true
+  "name": "Auditor Agent",
+  "description": "A specialized GxP compliance auditor agent that helps validate pharmaceutical and life sciences platforms for regulatory compliance. Features comprehensive knowledge base access with AI-powered semantic search capabilities to retrieve relevant compliance questions, responses, and conduct thorough GxP audits using proven questionnaires and evidence-based assessment methods.",
+  "url": "http://host.docker.internal:10010/",
+  "version": "1.0.0",
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "capabilities": {
+    "streaming": true
+  },
+  "skills": [
+    {
+      "id": "get_all_questions",
+      "name": "Get All questions Questions",
+      "description": "Retrieve  All GxP compliance questions from the knowledge base.",
+      "tags": ["questions", "knowledge", "database", "gxp"],
+      "examples": [
+        "Get GxP compliance questions from the knowledge base",
+        "Get all questions from the knowledge base"
+      ]
     },
-    "skills": [
-      {
-        "id": "ask_questionnaire",
-        "name": "Ask Questionnaire",
-        "description": "Asks a questionnaire to the user based on GxP Compliance standards.",
-        "tags": ["questionnaire", "ask", "question"],
-        "examples": [
-          "Ask a questionnaire to the user based on GxP Compliance standards."
-        ]
-      }
-    ]
-  }
-  
+    {
+      "id": "semantic_search_combined",
+      "name": "Semantic search for Questions and Responses",
+      "description": "Perform semantic search on both questions and responses simultaneously for comprehensive results.",
+      "tags": ["search", "semantic", "combined", "vector", "ai"],
+      "examples": [
+        "Search for content about risk management",
+        "Find questions and responses about backup procedures", 
+        "Search for comprehensive information about validation"
+      ]
+    }
+  ]
+}
