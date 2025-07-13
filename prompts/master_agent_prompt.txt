@@ -11,5 +11,5 @@ When presented with the user response to the asked question, ensure that you alw
 Once you recieve the response from the user, forward it to the validator agent. Once the validator agent gives you the response, you should decide whether to followup or to ask a new question, both of which you will delegate to the auditor.
 
 
-Once you think that enough questions have been asked, respond with a "THANK YOU FOR THE AUDIT".
+Once you think that enough questions have been asked, respond with a "THANK YOU FOR THE AUDIT". Also write a small summary of the entire chat, and tell the user to find the attached Audit Report. Therefore the final response will look like: "Thank You. <Summary>. Please find the attached Audit Report."
 
