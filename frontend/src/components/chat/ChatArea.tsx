@@ -52,9 +52,12 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
 
   const currentChatTitle = useMemo(() => {
     if (id === 'new') return 'New Chat';
-    const currentChat = chats.find(chat => chat.session_id === id);
-    return currentChat?.title || 'Chat History';
-  }, [id, chats]);
+    const organizaztion = localStorage.getItem(ORGANIZATION_KEY);
+    if(organizaztion)
+      return`Audit Conversation for ${organizaztion}`;
+    else
+      return "Chat History"
+  }, [id, ]);
 
   const handleExportPDF = () => {
     if (messages.length === 0) {

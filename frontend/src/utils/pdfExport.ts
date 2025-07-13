@@ -96,7 +96,7 @@ export const exportChatToPDF = (messages: ChatMessage[], chatTitle: string = 'Ch
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(10);
       doc.setFont('helvetica', 'bold');
-      const roleText = message.isUser ? '👤 User' : '🤖 Assistant';
+      const roleText = message.isUser ? 'User' : 'Assistant';
       doc.text(roleText, bubbleX + 5, yPos);
       
       return yPos + bubbleHeight + 5;

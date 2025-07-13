@@ -21,8 +21,8 @@ interface AuthFormProps {
   footerText: string;
   footerLinkText: string;
   footerLinkTo: string;
-  organization: string;
-  setOrganization: (organization: string) => void
+  organization?: string;
+  setOrganization?: (organization: string) => void
 }
 
 const AuthForm: FC<AuthFormProps> = ({
