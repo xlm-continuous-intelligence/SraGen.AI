@@ -11,11 +11,11 @@ const AuthLayout: FC<AuthLayoutProps> = ({ children }) => {
       <div className="w-[50%] flex justify-center items-center">
         <div className="w-[416px] flex flex-col space-y-8">
           {/* <Logo isAuth /> */}
-          <img src='/images/auth-logo.jpg' alt='Logo' className='h-12 w-16' />
+          <img src='/images/auth-bg.jpg' alt='Logo' className='h-12 w-16' />
           {children}
         </div>
       </div>
-      <div className="w-[50%] bg-[url(/images/auth-bg.png)] bg-cover bg-center"></div>
+      <div className="w-[50%] bg-[url(/images/auth-bg.jpg)] bg-cover bg-center"></div>
     </div>
   );
 };

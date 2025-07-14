@@ -5,7 +5,7 @@ from genai_session.session import GenAISession
 from genai_session.utils.context import GenAIContext
 
 session = GenAISession(
-    jwt_token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4MzZkYTY4ZC04NzQ5LTRjMTctOGRlNC1jZWI4MGNkZTA1NjEiLCJleHAiOjI1MzQwMjMwMDc5OSwidXNlcl9pZCI6ImJjMDdhODBiLWYxNmEtNGY0YS04Nzk2LWFjNzRhOWU0ZjU5OCJ9.IYWR_IjM1uYqpVOucs3Y9cr65CsTEGjN9t5tSW3k9I8"  # Add your agent JWT here
+    jwt_token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjNDYzYWU1ZS1kMjk5LTRhOWEtYTBhZi0zNWFkZGRkYTM4ZDEiLCJleHAiOjI1MzQwMjMwMDc5OSwidXNlcl9pZCI6IjEwNGVmZjhiLWU2YWUtNDM5Zi05MTFlLThiZjJhN2Q5OGY1MCJ9.4NvcdD4wQFescbuWtuATSmNi5crQvyXdUHIGU3ozL3M"  # Add your agent JWT here
 )
 
 

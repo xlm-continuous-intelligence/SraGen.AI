@@ -13,7 +13,7 @@ const Header: FC<HeaderProps> = ({ currentPage, actionItems }) => {
     <header className="h-16 w-full">
       <div className="h-full px-6 flex items-center">
           <img 
-            src='/images/auth-logo.jpg' 
+            src='/images/auth-bg.jpg' 
             alt='Logo' 
             className="h-12 w-auto"
           />

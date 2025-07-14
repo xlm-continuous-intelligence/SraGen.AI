@@ -138,7 +138,7 @@ if response.status_code == 200:
 ├── test_api.py               # Test script
 ├── requirements.txt          # Dependencies
 ├── sample_data.json         # Sample JSON data
-├── auth-logo.jpg            # Logo file for PDF header
+├── auth-bg.jpg            # Logo file for PDF header
 └── README.md               # This file
 ```
 
