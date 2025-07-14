@@ -11,3 +11,7 @@ openai
 pymongo
 pandas
 openpyxl
+fpdf2
+uvicorn
+requests 
+motor

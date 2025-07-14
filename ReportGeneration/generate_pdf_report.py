@@ -18,7 +18,7 @@ class CustomPDF(FPDF):
         """Automatic header for all pages"""
         # Add logo in top left corner
         try:
-            self.image('ReportGeneration/xLMLogo.png', x=10, y=7, w=25, h=15)
+            self.image('xLMLogo.png', x=10, y=7, w=25, h=15)
         except:
             # If logo file not found, continue without it
             pass

@@ -380,38 +380,6 @@ db_manager = DatabaseManager()
 server_config = get_server_config()
 mcp = FastMCP(server_config["name"])
 
-# Resources
-# @mcp.resource("questions://all")
-# async def get_all_questions() -> str:
-#     """Get all questions in the knowledge base."""
-#     try:
-#         questions = db_manager.get_questions()
-#         return json.dumps(questions, indent=2)
-#     except Exception as e:
-#         logger.error(f"Error getting all questions: {e}")
-#         return f"Error: {str(e)}"
-
-
-
-# @mcp.resource("questions-with-responses://all")
-# async def get_questions_with_responses_resource() -> str:
-#     """Get questions with their associated responses."""
-#     try:
-#         questions_with_responses = db_manager.get_questions_with_responses()
-#         return json.dumps(questions_with_responses, indent=2)
-#     except Exception as e:
-#         logger.error(f"Error getting questions with responses: {e}")
-#         return f"Error: {str(e)}"
-
-# @mcp.resource("stats://database")
-# async def get_database_stats_resource() -> str:
-#     """Get database statistics."""
-#     try:
-#         stats = db_manager.get_database_stats()
-#         return json.dumps(stats, indent=2)
-#     except Exception as e:
-#         logger.error(f"Error getting database stats: {e}")
-#         return f"Error: {str(e)}"
 
 # Tools
 @mcp.tool()
@@ -428,100 +396,6 @@ async def get_all_questions() -> str:
         logger.error(f"Error getting questions: {e}")
         return f"Error: {str(e)}"
 
-# @mcp.tool()
-# async def get_question_by_id(question_id: str) -> str:
-#     """Get a specific question by ID.
-    
-#     Args:
-#         question_id: ID of the question to retrieve
-#     """
-#     try:
-#         question = db_manager.get_question_by_id(question_id)
-#         if question:
-#             return json.dumps(question, indent=2)
-#         else:
-#             return "Question not found"
-#     except Exception as e:
-#         logger.error(f"Error getting question by ID: {e}")
-#         return f"Error: {str(e)}"
-
-# @mcp.tool()
-# async def get_responses(question_id: Optional[str] = None, limit: Optional[int] = None) -> str:
-#     """Get responses from the database.
-    
-#     Args:
-#         question_id: Filter responses by question ID
-#         limit: Maximum number of responses to return
-#     """
-#     try:
-#         responses = db_manager.get_responses(question_id=question_id, limit=limit)
-#         return json.dumps(responses, indent=2)
-#     except Exception as e:
-#         logger.error(f"Error getting responses: {e}")
-#         return f"Error: {str(e)}"
-
-# @mcp.tool()
-# async def get_response_by_id(response_id: str) -> str:
-#     """Get a specific response by ID.
-    
-#     Args:
-#         response_id: ID of the response to retrieve
-#     """
-#     try:
-#         response = db_manager.get_response_by_id(response_id)
-#         if response:
-#             return json.dumps(response, indent=2)
-#         else:
-#             return "Response not found"
-#     except Exception as e:
-#         logger.error(f"Error getting response by ID: {e}")
-#         return f"Error: {str(e)}"
-
-# @mcp.tool()
-# async def get_questions_with_responses(limit: Optional[int] = None) -> str:
-#     """Get questions with their associated responses.
-    
-#     Args:
-#         limit: Maximum number of questions to return
-#     """
-#     try:
-#         questions_with_responses = db_manager.get_questions_with_responses(limit=limit)
-#         return json.dumps(questions_with_responses, indent=2)
-#     except Exception as e:
-#         logger.error(f"Error getting questions with responses: {e}")
-#         return f"Error: {str(e)}"
-
-
-
-# @mcp.tool()
-# async def semantic_search_questions(query: str, limit: Optional[int] = 10) -> str:
-#     """Perform semantic search on questions using vector similarity.
-    
-#     Args:
-#         query: Search query text
-#         limit: Maximum number of results to return (default: 10)
-#     """
-#     try:
-#         results = db_manager.vector_search_questions(query, limit=limit or 10)
-#         return json.dumps(results, indent=2)
-#     except Exception as e:
-#         logger.error(f"Error performing semantic search on questions: {e}")
-#         return f"Error: {str(e)}"
-
-# @mcp.tool()
-# async def semantic_search_responses(query: str, limit: Optional[int] = 10) -> str:
-#     """Perform semantic search on responses using vector similarity.
-    
-#     Args:
-#         query: Search query text
-#         limit: Maximum number of results to return (default: 10)
-#     """
-#     try:
-#         results = db_manager.vector_search_responses(query, limit=limit or 10)
-#         return json.dumps(results, indent=2)
-#     except Exception as e:
-#         logger.error(f"Error performing semantic search on responses: {e}")
-#         return f"Error: {str(e)}"
 
 @mcp.tool()
 async def semantic_search_combined(query: str, limit: Optional[int] = 10) -> str:
@@ -558,7 +432,6 @@ def main():
         logger.error("Please ensure MongoDB Atlas is accessible and connection string is correct")
         return
     
-    # Run the FastMCP server with stdio transport (for Claude Desktop)
     logger.info("Starting FastMCP server...")
     mcp.run()
     # mcp.run(transport="http", host="127.0.0.1", port=9000)
