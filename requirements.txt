@@ -1,0 +1,13 @@
+a2a-sdk[mysql]
+a2a-sdk
+fastapi
+fastmcp
+langchain
+langchain-mcp-adapters
+langchain-openai
+langgraph
+nest-asyncio
+openai
+pymongo
+pandas
+openpyxl
