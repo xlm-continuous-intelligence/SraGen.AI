@@ -65,6 +65,23 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
       return "Chat History"
   }, [id, ]);
 
+  const setInitialOrganizationMessage = () => {
+    const organization = localStorage.getItem(ORGANIZATION_KEY);
+    console.log('setInitialOrganizationMessage called:', { organization });
+    if (!organization) return;
+
+    const initialMessage: IChatMessage = {
+      id: `initial-${Date.now()}`,
+      content: `Tell me something about your organization: ${organization}`,
+      isUser: true,
+      timestamp: new Date().toString(),
+      agents_trace: [],
+    };
+    
+    console.log('Setting initial message:', initialMessage);
+    setMessages([initialMessage]);
+  };
+
   const handleExportPDF = () => {
     if (messages.length === 0) {
       console.warn('No messages to export');
@@ -273,20 +290,21 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
 
   useEffect(() => {
     const convertMessagesWithFiles = async () => {
+      console.log('convertMessagesWithFiles called:', { 
+        id, 
+        contentLength: content.length,
+        messagesLength: messages.length 
+      });
+      
       // Get organization from localStorage
       const organization = localStorage.getItem(ORGANIZATION_KEY);
       
       if (content.length === 0) {
+        console.log('Content length is 0, checking for new chat');
         // If no content and we have organization info, add the initial message
         if (organization && id === 'new') {
-          const initialMessage: IChatMessage = {
-            id: `initial-${Date.now()}`,
-            content: `Tell me something about your organization: ${organization}`,
-            isUser: true,
-            timestamp: new Date().toString(),
-            agents_trace: [],
-          };
-          setMessages([initialMessage]);
+          console.log('Calling setInitialOrganizationMessage from convertMessagesWithFiles');
+          setInitialOrganizationMessage();
         }
         return;
       }
@@ -389,6 +407,15 @@ const ChatArea: FC<ChatAreaProps> = ({ content, id, files }) => {
       websocketService.removeMessageHandler(handleWebSocketMessage);
     };
   }, [messages.length, addMessage]);
+
+  // Handle navigation to new chat - set initial message regardless of content
+  useEffect(() => {
+    console.log('New chat useEffect triggered:', { id, messagesLength: messages.length });
+    if (id === 'new') {
+      console.log('Setting initial organization message');
+      setInitialOrganizationMessage();
+    }
+  }, [id, messages.length]);
 
   // Auto-save to MongoDB every 30 seconds if there are messages and a session ID
   useEffect(() => {
