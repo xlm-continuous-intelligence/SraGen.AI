@@ -13,9 +13,13 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 # MongoDB Atlas connection
-MONGO_CONNECTION_STRING = "mongodb+srv://varun2:L4L8wSuoFyfEHgYV@cluster0.gifyoad.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
+MONGO_CONNECTION_STRING = os.getenv("MONGO_CONNECTION_STRING")
 DATABASE_NAME = "sragen_db"
 
 # Report Generation Service URL
