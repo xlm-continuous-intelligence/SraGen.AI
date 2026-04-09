@@ -12,12 +12,12 @@ class Settings(BaseSettings):
         extra="ignore",  # ignore other envs from root .env
     )
     MASTER_AGENT_API_KEY: str = Field(
-        default="e1adc3d8-fca1-40b2-b90a-7b48290f2d6a::master_server_ml",
         alias="MASTER_AGENT_API_KEY",
+        description="Agent API key for master server communication. Must be set via MASTER_AGENT_API_KEY env var.",
     )
     MASTER_BE_API_KEY: str = Field(
-        default="7a3fd399-3e48-46a0-ab7c-0eaf38020283::master_server_be",
         alias="MASTER_BE_API_KEY",
+        description="Backend API key for master server communication. Must be set via MASTER_BE_API_KEY env var.",
     )
 
 

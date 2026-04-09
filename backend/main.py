@@ -117,7 +117,13 @@ async def lifespan(app: FastAPI):
         pass
 
 
-app = FastAPI(title="GenAI Backend", lifespan=lifespan)
+app = FastAPI(
+    title="GenAI Backend",
+    lifespan=lifespan,
+    docs_url="/docs" if settings.DEBUG else None,
+    redoc_url="/redoc" if settings.DEBUG else None,
+    openapi_url="/openapi.json" if settings.DEBUG else None,
+)
 app.include_router(api_router)
 app.include_router(ws_router)
 app.include_router(files_router)  # files router should not have the /api/ prefix
@@ -125,7 +131,11 @@ app.include_router(files_router)  # files router should not have the /api/ prefi
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[str(origin) for origin in settings.BACKEND_CORS_ORIGINS],
+    allow_origins=(
+        [str(origin) for origin in settings.BACKEND_CORS_ORIGINS]
+        if settings.BACKEND_CORS_ORIGINS
+        else []
+    ),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -138,9 +148,11 @@ app.add_middleware(DBSessionMiddleware)
 @app.route("/")
 async def redirect_to_docs(request: Request):
     """
-    Redirect to docs on the request to the root url of the app
+    Root endpoint. Redirects to docs only in debug mode.
     """
-    return RedirectResponse("/docs")
+    if settings.DEBUG:
+        return RedirectResponse("/docs")
+    return {"status": "ok"}
 
 
 if __name__ == "__main__":
