@@ -87,7 +87,7 @@
       "^@/(.*)$": "<rootDir>/src/$1",
       "\\.(css|less|scss|sass)$": "identity-obj-proxy"
     },
-    "setupFilesAfterSetup": [
+    "setupFilesAfterEnv": [
       "<rootDir>/src/setupTests.ts"
     ]
   }
