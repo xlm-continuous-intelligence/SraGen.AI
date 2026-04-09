@@ -34,7 +34,7 @@ def __create_openai_model(configs: dict[str, Any]) -> ChatOpenAI:
     return ChatOpenAI(
         api_key=configs.get("api_key"),
         model=configs.get("model"),
-        temperature=configs.get("temperature")
+        temperature=configs.get("temperature"),
     )
 
 
@@ -45,7 +45,7 @@ def __create_azure_openai_model(configs: dict[str, Any]) -> AzureChatOpenAI:
         api_key=configs.get("api_key"),
         api_version=configs.get("api_version"),
         deployment_name=configs.get("model"),
-        temperature=configs.get("temperature")
+        temperature=configs.get("temperature"),
     )
 
 
@@ -54,15 +54,15 @@ def __create_ollama_model(configs: dict[str, Any]) -> ChatOllama:
     return ChatOllama(
         model=configs.get("model"),
         base_url=configs.get("base_url"),
-        temperature=configs.get("temperature")
+        temperature=configs.get("temperature"),
     )
 
 
 @LLMFactory.register("genai")
 def __create_genai_proxy_model(configs: dict[str, Any]):
     return ChatGenAI(
-        api_key="genai-super-secret-api-key",
-        model="gpt-4o",
+        api_key=configs.get("api_key"),
+        model=configs.get("model", "gpt-4o"),
         base_url=configs.get("base_url"),
-        temperature=configs.get("temperature")
+        temperature=configs.get("temperature"),
     )

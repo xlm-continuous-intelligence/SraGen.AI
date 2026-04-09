@@ -14,7 +14,9 @@ class Settings(BaseSettings):
     )
 
     # JWT token params
-    SECRET_KEY: str = Field(default="c41302ce0f1758f4ae5dcc65729fd50a")
+    SECRET_KEY: str = Field(
+        description="Secret key for JWT signing and encryption. Must be set via SECRET_KEY env var."
+    )
     HASH_ALGORITHM: str = Field(default="HS256")
 
     # sqlalchemy echo, log level if needed
@@ -30,12 +32,12 @@ class Settings(BaseSettings):
 
     ROUTER_WS_URL: str = Field(default="ws://genai-router:8080/ws")
     MASTER_BE_API_KEY: str = Field(
-        default="7a3fd399-3e48-46a0-ab7c-0eaf38020283::master_server_be"
+        description="Backend API key for master server communication. Must be set via MASTER_BE_API_KEY env var."
     )
     MASTER_AGENT_API_KEY: str = Field(
-        default="e1adc3d8-fca1-40b2-b90a-7b48290f2d6a::master_server_ml"
+        description="Agent API key for master server communication. Must be set via MASTER_AGENT_API_KEY env var."
     )
-    BACKEND_CORS_ORIGINS: Optional[str] = Field(default="[*]")
+    BACKEND_CORS_ORIGINS: Optional[str] = Field(default=None)
 
     DEFAULT_FILES_FOLDER_NAME: str = Field(default="files")
 
