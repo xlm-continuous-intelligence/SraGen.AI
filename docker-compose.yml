@@ -106,6 +106,7 @@ services:
     build: 
       context: ./backend
     command: celery -A src.celery.celery_app worker --loglevel=debug
+    env_file: .env
     networks:
      - local-genai-network
     depends_on:
@@ -116,6 +117,7 @@ services:
     build: 
       context: ./backend
     command: celery -A src.celery.celery_app beat --loglevel=debug
+    env_file: .env
     networks:
      - local-genai-network
     depends_on:
